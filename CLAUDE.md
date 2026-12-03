@@ -46,3 +46,6 @@ E2E (run inside e2e/):
 - Ask before adding any package
 - One slice per session, small diffs
 - Ask instead of guessing when requirements are unclear
+
+## Review
+After every slice is implemented and tests pass, invoke the code-reviewer subagent on `git diff` before presenting the summary to the user.
