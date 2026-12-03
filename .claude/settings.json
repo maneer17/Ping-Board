@@ -1,0 +1,15 @@
+{
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "if [ -x ~/pingboard/api/vendor/bin/pint ]; then (cd ~/pingboard/api && ./vendor/bin/pint --dirty --format agent); fi"
+                    }
+                ]
+            }
+        ]
+    }
+}
