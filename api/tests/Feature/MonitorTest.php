@@ -369,3 +369,18 @@ it('does not share the create and update throttle across users', function (): vo
         ->postJson('/api/monitors', validMonitorPayload())
         ->assertStatus(201);
 });
+
+it('stops validating the url after it is too long, so the host check never runs', function (): void {
+    $tooLongPrivateUrl = 'http://127.0.0.1/'.str_repeat('a', 2048);
+    $monitor = Monitor::factory()->for($this->user)->create();
+
+    $create = $this->postJson('/api/monitors', validMonitorPayload(['url' => $tooLongPrivateUrl]))
+        ->assertStatus(422);
+    $update = $this->patchJson("/api/monitors/{$monitor->id}", ['url' => $tooLongPrivateUrl])
+        ->assertStatus(422);
+
+    foreach ([$create, $update] as $response) {
+        expect($response->json('errors.url'))->toHaveCount(1)
+            ->and($response->json('errors.url.0'))->toContain('2048');
+    }
+});

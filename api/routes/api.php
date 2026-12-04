@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChecksController;
 use App\Http\Controllers\Api\MonitorController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +19,5 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->where('monitor', '[0-9]{1,18}')
         ->middleware('throttle:30,1');
     Route::delete('/monitors/{monitor}', [MonitorController::class, 'destroy'])->where('monitor', '[0-9]{1,18}');
+    Route::get('/monitors/{monitor}/checks', [ChecksController::class, 'index'])->where('monitor', '[0-9]{1,18}');
 });

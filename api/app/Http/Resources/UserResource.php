@@ -2,11 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
+    use FormatsTimestamps;
+
     /**
      * @return array<string, mixed>
      */
@@ -18,7 +21,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'status_slug' => $this->status_slug,
             'status_title' => $this->status_title,
-            'created_at' => $this->created_at->copy()->utc()->format('Y-m-d\TH:i:s\Z'),
+            'created_at' => $this->formatTimestamp($this->created_at),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Exceptions\SsrfValidationException;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Translation\PotentiallyTranslatedString;
@@ -38,14 +39,36 @@ class SafePublicUrl implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $parts = is_string($value) ? parse_url($value) : false;
+        if (! is_string($value)) {
+            $fail('The :attribute must be a valid http or https URL.');
+
+            return;
+        }
+
+        try {
+            $this->resolveValidIp($value);
+        } catch (SsrfValidationException $e) {
+            $fail($e->getMessage());
+        }
+    }
+
+    /**
+     * Resolve the url's host and return a single validated IPv4 address, suitable for
+     * pinning an HTTP client's connection so the check-time request can't be subject
+     * to a DNS-rebinding attack between validation and the actual request.
+     *
+     * IPv6 is a deliberate follow-up: a host that resolves only to IPv6 addresses is
+     * rejected here rather than "handled", because callers that pin a connection (see
+     * PerformCheckAction) only know how to pin an IPv4 address.
+     */
+    public function resolveValidIp(string $url): string
+    {
+        $parts = parse_url($url);
 
         if ($parts === false
             || ! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
             || ($parts['host'] ?? '') === '') {
-            $fail('The :attribute must be a valid http or https URL.');
-
-            return;
+            throw new SsrfValidationException('The :attribute must be a valid http or https URL.');
         }
 
         $host = trim($parts['host'], '[]');
@@ -54,18 +77,26 @@ class SafePublicUrl implements ValidationRule
             : $this->resolve($host);
 
         if ($addresses === []) {
-            $fail('The :attribute host could not be resolved.');
-
-            return;
+            throw new SsrfValidationException('The :attribute host could not be resolved.');
         }
+
+        $ipv4Address = null;
 
         foreach ($addresses as $address) {
             if (! $this->isPublicAddress($address)) {
-                $fail('The :attribute must not point to a private, loopback or link-local address.');
+                throw new SsrfValidationException('The :attribute must not point to a private, loopback or link-local address.');
+            }
 
-                return;
+            if ($ipv4Address === null && filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+                $ipv4Address = $address;
             }
         }
+
+        if ($ipv4Address === null) {
+            throw new SsrfValidationException('The :attribute must resolve to an IPv4 address.');
+        }
+
+        return $ipv4Address;
     }
 
     /**

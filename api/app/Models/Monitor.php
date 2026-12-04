@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'url', 'interval_minutes', 'expected_status', 'is_public'])]
 class Monitor extends Model
@@ -37,5 +38,13 @@ class Monitor extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<Check, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(Check::class);
     }
 }
