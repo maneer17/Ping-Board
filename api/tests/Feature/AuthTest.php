@@ -1,9 +1,22 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 beforeEach(function (): void {
     $this->withHeaders(['Origin' => 'http://localhost']);
+});
+
+it('formats the user created_at as UTC with a Z suffix per docs/api.md', function (): void {
+    Carbon::setTestNow('2026-11-27 12:00:00');
+
+    $this->postJson('/api/register', [
+        'name' => 'Maneer',
+        'email' => 'maneer@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertStatus(201)
+        ->assertJsonPath('data.created_at', '2026-11-27T12:00:00Z');
 });
 
 it('registers a new user', function (): void {

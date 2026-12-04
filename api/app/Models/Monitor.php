@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\MonitorState;
+use Database\Factories\MonitorFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable(['name', 'url', 'interval_minutes', 'expected_status', 'is_public'])]
+class Monitor extends Model
+{
+    /** @use HasFactory<MonitorFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'interval_minutes' => 'integer',
+            'expected_status' => 'integer',
+            'is_public' => 'boolean',
+            'state' => MonitorState::class,
+            'consecutive_failures' => 'integer',
+            'last_checked_at' => 'datetime',
+            'next_check_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

@@ -18,7 +18,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'status_slug' => $this->status_slug,
             'status_title' => $this->status_title,
-            'created_at' => $this->created_at->toIso8601String(),
+            'created_at' => $this->created_at->copy()->utc()->format('Y-m-d\TH:i:s\Z'),
         ];
     }
 }
