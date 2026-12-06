@@ -33,4 +33,20 @@ class Check extends Model
     {
         return $this->belongsTo(Monitor::class);
     }
+
+    /**
+     * A failure is anything the user would reasonably want flagged as "site down":
+     * no response at all (status_code null — covers timeouts and connection errors)
+     * or a 4xx/5xx HTTP status.
+     *
+     * SSRF-rejected checks (status_code null, error set to the rejection reason)
+     * intentionally count as failures too. A monitor whose URL we can no longer
+     * safely request is operationally down; the Check.error column carries the
+     * reason, which the future alert layer will surface so users can tell "site
+     * down" from "URL now resolves to a reserved address". Do not exclude them.
+     */
+    public function isFailure(): bool
+    {
+        return $this->status_code === null || $this->status_code >= 400;
+    }
 }

@@ -12,7 +12,6 @@ const MONITOR_KEYS = [
     'expected_status',
     'is_public',
     'state',
-    'consecutive_failures',
     'last_checked_at',
     'next_check_at',
     'created_at',
@@ -47,7 +46,6 @@ it('creates a monitor with defaults and the exact contract shape', function (): 
         ->assertJsonPath('data.expected_status', 200)
         ->assertJsonPath('data.is_public', false)
         ->assertJsonPath('data.state', 'unknown')
-        ->assertJsonPath('data.consecutive_failures', 0)
         ->assertJsonPath('data.last_checked_at', null)
         ->assertJsonPath('data.next_check_at', '2026-11-27T12:00:00Z')
         ->assertJsonPath('data.created_at', '2026-11-27T12:00:00Z')
@@ -128,11 +126,9 @@ it('ignores fields a client must not set on create and update', function (): voi
     $created = $this->postJson('/api/monitors', validMonitorPayload([
         'user_id' => $other->id,
         'state' => 'down',
-        'consecutive_failures' => 5,
         'last_checked_at' => '2020-01-01T00:00:00Z',
     ]))->assertStatus(201)
         ->assertJsonPath('data.state', 'unknown')
-        ->assertJsonPath('data.consecutive_failures', 0)
         ->assertJsonPath('data.last_checked_at', null);
 
     $this->assertDatabaseHas('monitors', ['id' => $created->json('data.id'), 'user_id' => $this->user->id]);
@@ -140,10 +136,8 @@ it('ignores fields a client must not set on create and update', function (): voi
     $this->patchJson('/api/monitors/'.$created->json('data.id'), [
         'user_id' => $other->id,
         'state' => 'down',
-        'consecutive_failures' => 5,
     ])->assertOk()
-        ->assertJsonPath('data.state', 'unknown')
-        ->assertJsonPath('data.consecutive_failures', 0);
+        ->assertJsonPath('data.state', 'unknown');
 
     $this->assertDatabaseHas('monitors', ['id' => $created->json('data.id'), 'user_id' => $this->user->id]);
 });

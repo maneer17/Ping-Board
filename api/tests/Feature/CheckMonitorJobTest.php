@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Monitors\PerformCheckAction;
+use App\Enums\MonitorState;
 use App\Jobs\CheckMonitorJob;
 use App\Models\Monitor;
 use Illuminate\Http\Client\ConnectionException;
@@ -120,4 +121,28 @@ it('rejects a monitor whose host only resolves to ipv6, without making an http c
     expect($check->status_code)->toBeNull()
         ->and($check->response_time_ms)->toBeNull()
         ->and($check->error)->toContain('must resolve to an IPv4 address');
+});
+
+it('does not create a second incident when the same up-monitor fails twice sequentially', function (): void {
+    // Best-effort regression. In a single-process sync queue, these dispatches run
+    // sequentially — this test proves the state-machine-based guard. Real
+    // concurrent-worker races still rely on UpdateMonitorStateAction's
+    // lockForUpdate() wrapping the read-decide-write sequence.
+    Http::fake(['93.184.216.34/*' => Http::response('err', 500)]);
+
+    $monitor = Monitor::factory()->create([
+        'url' => 'https://93.184.216.34/health',
+        'state' => MonitorState::Up,
+    ]);
+    $monitor->checks()->create([
+        'status_code' => 500,
+        'response_time_ms' => 10,
+        'error' => null,
+        'checked_at' => now()->subMinute(),
+    ]);
+
+    app()->call([new CheckMonitorJob($monitor), 'handle']);
+    app()->call([new CheckMonitorJob($monitor), 'handle']);
+
+    expect($monitor->incidents()->count())->toBe(1);
 });

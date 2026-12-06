@@ -24,7 +24,7 @@ Sanctum SPA cookie auth. Before logging in, the client calls GET /sanctum/csrf-c
 { "id": 1, "name": "Maneer", "email": "m@example.com", "status_slug": "maneer-k3x9a2", "status_title": "Maneer's services", "created_at": "2026-11-27T12:00:00Z" }
 
 ### Monitor
-{ "id": 1, "name": "Main site", "url": "https://example.com", "interval_minutes": 5, "expected_status": 200, "is_public": false, "state": "up", "consecutive_failures": 0, "last_checked_at": "2026-11-27T12:05:00Z", "next_check_at": "2026-11-27T12:10:00Z", "created_at": "...", "updated_at": "..." }
+{ "id": 1, "name": "Main site", "url": "https://example.com", "interval_minutes": 5, "expected_status": 200, "is_public": false, "state": "up", "last_checked_at": "2026-11-27T12:05:00Z", "next_check_at": "2026-11-27T12:10:00Z", "created_at": "...", "updated_at": "..." }
 state is one of: unknown, up, down. last_checked_at is null before the first check.
 
 ### Check

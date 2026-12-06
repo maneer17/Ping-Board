@@ -27,7 +27,6 @@ class MonitorResource extends JsonResource
             'expected_status' => $this->expected_status,
             'is_public' => $this->is_public,
             'state' => $this->state->value,
-            'consecutive_failures' => $this->consecutive_failures,
             'last_checked_at' => $this->formatTimestamp($this->last_checked_at),
             'next_check_at' => $this->formatTimestamp($this->next_check_at),
             'created_at' => $this->formatTimestamp($this->created_at),

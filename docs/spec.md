@@ -25,9 +25,13 @@ Users add URLs to monitor. The system checks them on a schedule, records results
 - Checks older than 30 days are pruned daily.
 
 ## State and incidents
-- A monitor becomes DOWN after 2 consecutive failures, and UP after 1 success.
+- State transitions:
+  - unknown + 1 success → UP (no incident is created).
+  - unknown + 1 failure → DOWN (opens an incident).
+  - UP → DOWN requires 2 consecutive failures.
+  - DOWN → UP on 1 success.
+- A new monitor has no history, so we report what we see immediately instead of waiting a full interval.
 - An incident starts when a monitor goes DOWN and ends when it goes UP.
-- A monitor still in "unknown" that succeeds becomes UP without creating an incident.
 - Alerts fire only on state change: one when going DOWN, one when recovering. No alert on the unknown to up transition.
 
 ## Alert channels

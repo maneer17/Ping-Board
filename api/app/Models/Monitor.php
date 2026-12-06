@@ -26,7 +26,6 @@ class Monitor extends Model
             'expected_status' => 'integer',
             'is_public' => 'boolean',
             'state' => MonitorState::class,
-            'consecutive_failures' => 'integer',
             'last_checked_at' => 'datetime',
             'next_check_at' => 'datetime',
         ];
@@ -46,5 +45,13 @@ class Monitor extends Model
     public function checks(): HasMany
     {
         return $this->hasMany(Check::class);
+    }
+
+    /**
+     * @return HasMany<Incident, $this>
+     */
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
     }
 }
