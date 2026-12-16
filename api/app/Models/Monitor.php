@@ -59,6 +59,14 @@ class Monitor extends Model
     }
 
     /**
+     * @return HasMany<AlertChannel, $this>
+     */
+    public function alertChannels(): HasMany
+    {
+        return $this->hasMany(AlertChannel::class);
+    }
+
+    /**
      * Monitors due for a check as of $asOf: never checked, or whose latest
      * check happened at or before $asOf - interval_minutes.
      *

@@ -36,8 +36,8 @@ status_code is null when the request failed; error then holds a short message.
 resolved_at and duration_seconds are null while the incident is ongoing.
 
 ### Alert channel
-{ "id": 2, "type": "webhook", "target": "https://hooks.example.com/x", "created_at": "..." }
-type is one of: email, webhook. On creation only, a webhook channel also includes "secret".
+{ "id": 2, "type": "webhook", "target": "https://hooks.example.com/x", "is_active": true, "created_at": "...", "updated_at": "..." }
+type is one of: email, webhook. Alert channels belong to a monitor, not directly to the user.
 
 ## Endpoints
 
@@ -66,9 +66,12 @@ type is one of: email, webhook. On creation only, a webhook channel also include
 ### Alert channels
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
-| GET | /api/alert-channels | none | 200 list of Alert channel | 401 |
-| POST | /api/alert-channels | type, target (email address or http(s) URL) | 201 Alert channel (with secret for webhooks) | 401, 422 |
-| DELETE | /api/alert-channels/{id} | none | 204 | 401, 404 |
+| GET | /api/monitors/{id}/alert-channels | none | 200 list of Alert channel | 401, 404 |
+| POST | /api/monitors/{id}/alert-channels | type, target (email address, or http(s) URL for webhook) | 201 Alert channel | 401, 404, 422 |
+| PATCH | /api/monitors/{id}/alert-channels/{channel\_id} | target (optional), is\_active (optional) | 200 Alert channel | 401, 404, 422 |
+| DELETE | /api/monitors/{id}/alert-channels/{channel\_id} | none | 204 | 401, 404 |
+
+422 on target means: not a valid email (type=email), or not http/https, too long, or resolves to a reserved address (type=webhook).
 
 ### Status page
 | Method | Path | Body | Success | Errors |

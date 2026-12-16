@@ -100,6 +100,32 @@ class SafePublicUrl implements ValidationRule
     }
 
     /**
+     * Pin an HTTP client's connection to the IP that resolveValidIp() just validated,
+     * so curl doesn't perform its own independent DNS resolution for the real request
+     * (which would reopen the DNS-rebinding window resolveValidIp() just closed). The
+     * Host header and TLS SNI still carry the original hostname, since CURLOPT_RESOLVE
+     * only overrides where the connection goes, not what is sent.
+     *
+     * Shared by PerformCheckAction (checks) and DeliverWebhookAction (webhook alerts),
+     * since both need the exact same SSRF-safe pin-then-request pattern.
+     *
+     * @return array{curl: array<int, array<int, string>>}
+     */
+    public static function buildResolveOption(string $url, string $ip): array
+    {
+        $parts = parse_url($url);
+        $scheme = strtolower($parts['scheme'] ?? 'http');
+        $host = trim($parts['host'] ?? '', '[]');
+        $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
+
+        return [
+            'curl' => [
+                CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"],
+            ],
+        ];
+    }
+
+    /**
      * @return list<string>
      */
     private function resolve(string $host): array

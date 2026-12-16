@@ -35,9 +35,10 @@ Users add URLs to monitor. The system checks them on a schedule, records results
 - Alerts fire only on state change: one when going DOWN, one when recovering. No alert on the unknown to up transition.
 
 ## Alert channels
-- A user can add email and webhook channels. Every state-change alert is sent to all of the user's channels.
-- Webhook alerts are POSTed as JSON with an HMAC-SHA256 signature in the X-PingBoard-Signature header, using a secret generated when the channel is created and shown once.
-- Failed deliveries are retried with backoff, up to 5 attempts.
+- Each monitor can have multiple alert channels (webhook or email). A channel can be deactivated without deleting it (is_active).
+- Alerts fire on state transitions: up→down, down→up, unknown→down. unknown→up does not fire alerts (a new monitor's first success is expected, not news).
+- Webhook URLs are SSRF-validated both when the channel is created and again at delivery time, since DNS can change in between.
+- Failed deliveries are retried, up to 3 attempts, with backoff [30s, 120s].
 
 ## Status page
 - Each user has a status page identified by a unique status_slug (generated at registration) and an editable status_title.

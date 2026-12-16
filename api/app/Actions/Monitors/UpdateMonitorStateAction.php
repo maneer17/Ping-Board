@@ -3,8 +3,11 @@
 namespace App\Actions\Monitors;
 
 use App\Enums\MonitorState;
+use App\Jobs\SendAlertJob;
+use App\Models\AlertChannel;
 use App\Models\Check;
 use App\Models\Monitor;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -50,31 +53,56 @@ class UpdateMonitorStateAction
                     'started_at' => $justCreated->checked_at,
                     'resolved_at' => null,
                 ]);
-
-                return;
+            } elseif ($previousState === MonitorState::Down) {
+                $this->resolveOpenIncident($locked, $justCreated);
             }
 
-            if ($previousState !== MonitorState::Down) {
-                return;
-            }
-
-            $openIncident = $locked->incidents()
-                ->whereNull('resolved_at')
-                ->latest('started_at')
-                ->latest('id')
-                ->first();
-
-            if ($openIncident === null) {
-                Log::warning('Monitor recovered without an open incident to resolve', [
-                    'monitor_id' => $locked->id,
-                ]);
-
-                return;
-            }
-
-            $openIncident->resolved_at = $justCreated->checked_at;
-            $openIncident->save();
+            $this->dispatchAlerts($locked, $previousState, $nextState);
         });
+    }
+
+    /**
+     * Resolve the open incident for a monitor that just recovered (down → up). Only
+     * called when the previous state was down, so finding none here is unexpected.
+     */
+    private function resolveOpenIncident(Monitor $locked, Check $justCreated): void
+    {
+        $openIncident = $locked->incidents()
+            ->whereNull('resolved_at')
+            ->latest('started_at')
+            ->latest('id')
+            ->first();
+
+        if ($openIncident === null) {
+            Log::warning('Monitor recovered without an open incident to resolve', [
+                'monitor_id' => $locked->id,
+            ]);
+
+            return;
+        }
+
+        $openIncident->resolved_at = $justCreated->checked_at;
+        $openIncident->save();
+    }
+
+    /**
+     * Fire a SendAlertJob per active alert channel for a genuine state transition.
+     * unknown → up is excluded: a brand-new monitor's first success is expected
+     * behavior, not news. ->afterCommit() so a job never fires for a transition
+     * that gets rolled back by something later in this same request.
+     */
+    private function dispatchAlerts(Monitor $locked, MonitorState $previousState, MonitorState $nextState): void
+    {
+        if ($previousState === MonitorState::Unknown && $nextState === MonitorState::Up) {
+            return;
+        }
+
+        $transitionedAt = Carbon::now();
+
+        $locked->alertChannels()->where('is_active', true)->each(
+            fn (AlertChannel $channel) => SendAlertJob::dispatch($channel, $locked, $previousState, $nextState, $transitionedAt)
+                ->afterCommit()
+        );
     }
 
     /**

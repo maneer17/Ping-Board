@@ -1,9 +1,9 @@
 <?php
 
-use App\Actions\Monitors\PerformCheckAction;
 use App\Enums\MonitorState;
 use App\Jobs\CheckMonitorJob;
 use App\Models\Monitor;
+use App\Rules\SafePublicUrl;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
@@ -89,7 +89,7 @@ it('has a 10 second job timeout', function (): void {
 });
 
 it('builds the curl resolve option pinning the request to the validated ip', function (): void {
-    $options = PerformCheckAction::buildResolveOption('https://example.com:8443/health', '93.184.216.34');
+    $options = SafePublicUrl::buildResolveOption('https://example.com:8443/health', '93.184.216.34');
 
     expect($options)->toBe([
         'curl' => [
@@ -99,10 +99,10 @@ it('builds the curl resolve option pinning the request to the validated ip', fun
 });
 
 it('defaults the port to 80 for http and 443 for https when none is given', function (): void {
-    expect(PerformCheckAction::buildResolveOption('http://example.com/x', '93.184.216.34'))
+    expect(SafePublicUrl::buildResolveOption('http://example.com/x', '93.184.216.34'))
         ->toBe(['curl' => [CURLOPT_RESOLVE => ['example.com:80:93.184.216.34']]]);
 
-    expect(PerformCheckAction::buildResolveOption('https://example.com/x', '93.184.216.34'))
+    expect(SafePublicUrl::buildResolveOption('https://example.com/x', '93.184.216.34'))
         ->toBe(['curl' => [CURLOPT_RESOLVE => ['example.com:443:93.184.216.34']]]);
 });
 

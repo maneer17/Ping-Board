@@ -36,7 +36,7 @@ class PerformCheckAction
         $startedAt = microtime(true);
 
         try {
-            $response = Http::withOptions(static::buildResolveOption($monitor->url, $ip))
+            $response = Http::withOptions(SafePublicUrl::buildResolveOption($monitor->url, $ip))
                 ->timeout(10)
                 ->withOptions(['allow_redirects' => false])
                 ->get($monitor->url);
@@ -55,28 +55,5 @@ class PerformCheckAction
                 'checked_at' => now(),
             ]);
         }
-    }
-
-    /**
-     * Pin the HTTP client's connection to the IP that resolveValidIp() just validated,
-     * so curl doesn't perform its own independent DNS resolution for the real request
-     * (which would reopen the DNS-rebinding window SafePublicUrl just closed). The Host
-     * header and TLS SNI still carry the original hostname, since CURLOPT_RESOLVE only
-     * overrides where the connection goes, not what is sent.
-     *
-     * @return array{curl: array<int, array<int, string>>}
-     */
-    public static function buildResolveOption(string $url, string $ip): array
-    {
-        $parts = parse_url($url);
-        $scheme = strtolower($parts['scheme'] ?? 'http');
-        $host = trim($parts['host'] ?? '', '[]');
-        $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
-
-        return [
-            'curl' => [
-                CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"],
-            ],
-        ];
     }
 }

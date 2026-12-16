@@ -8,6 +8,12 @@ Checks are dispatched to a queue job (`CheckMonitorJob`) rather than run inline.
 cd api && php artisan queue:work
 ```
 
+Alerts (`SendAlertJob`, webhook/email delivery on monitor state change) run on a separate `alerts` queue, so a slow or retrying webhook delivery can't delay check scheduling. Run a dedicated worker for it:
+
+```
+cd api && php artisan queue:work --queue=alerts
+```
+
 ## Scheduler
 
 `monitors:dispatch-due` finds every monitor due for a check and dispatches a `CheckMonitorJob` for each. It's registered in `routes/console.php` to run every minute. For local development, run Laravel's scheduler runner, which stays up and fires due commands on its own:
