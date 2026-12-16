@@ -25,8 +25,6 @@ class MonitorFactory extends Factory
             'expected_status' => 200,
             'is_public' => false,
             'state' => MonitorState::Unknown,
-            'last_checked_at' => null,
-            'next_check_at' => null,
         ];
     }
 }

@@ -15,6 +15,11 @@ use Illuminate\Http\Response;
 
 class AuthController extends Controller
 {
+    /**
+     * Register a new user and log them in.
+     *
+     * Generates a unique status_slug for the user's public status page.
+     */
     public function register(RegisterRequest $request, RegisterUserAction $action): JsonResponse
     {
         $user = $action->execute($request->validated());
@@ -24,6 +29,11 @@ class AuthController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * Authenticate with email and password, starting a session.
+     *
+     * Credential failures return a generic message so an email's existence is never revealed.
+     */
     public function login(LoginRequest $request, LoginUserAction $action): UserResource
     {
         $user = $action->execute($request->validated(), $request);
@@ -31,6 +41,9 @@ class AuthController extends Controller
         return new UserResource($user);
     }
 
+    /**
+     * End the authenticated user's session.
+     */
     public function logout(Request $request, LogoutUserAction $action): Response
     {
         $action->execute($request);
@@ -38,6 +51,9 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Get the currently authenticated user.
+     */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());

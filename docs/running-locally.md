@@ -40,3 +40,17 @@ CACHE_STORE=database
 ```
 
 Both work out of the box with the `database` driver's `cache_locks` table (created by the default Laravel migrations).
+
+## API documentation
+
+Scramble generates an OpenAPI spec from the codebase. The interactive docs UI is available at:
+
+```
+http://localhost:8000/docs/api
+```
+
+The JSON spec endpoint is at `http://localhost:8000/docs/api.json`. To export a static copy:
+
+```
+cd api && php artisan scramble:export --path=../docs/openapi.json
+```

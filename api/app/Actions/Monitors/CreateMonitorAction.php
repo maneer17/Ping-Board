@@ -12,10 +12,6 @@ class CreateMonitorAction
      */
     public function execute(User $user, array $data): Monitor
     {
-        $monitor = $user->monitors()->make($data);
-        $monitor->next_check_at = now();
-        $monitor->save();
-
-        return $monitor->refresh();
+        return $user->monitors()->create($data)->refresh();
     }
 }

@@ -29,8 +29,6 @@ class Monitor extends Model
             'expected_status' => 'integer',
             'is_public' => 'boolean',
             'state' => MonitorState::class,
-            'last_checked_at' => 'datetime',
-            'next_check_at' => 'datetime',
         ];
     }
 

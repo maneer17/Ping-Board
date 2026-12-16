@@ -15,6 +15,11 @@ use Illuminate\Support\Facades\Gate;
 
 class AlertChannelsController extends Controller
 {
+    /**
+     * List a monitor's alert channels.
+     *
+     * Another user's monitor returns 404, not 403.
+     */
     public function index(Request $request, int $monitor): AnonymousResourceCollection
     {
         $found = $this->findOwned($request, $monitor, 'view');
@@ -22,6 +27,11 @@ class AlertChannelsController extends Controller
         return AlertChannelResource::collection($found->alertChannels()->get());
     }
 
+    /**
+     * Create a new alert channel for a monitor.
+     *
+     * Webhook URLs are validated against SSRF at creation time — private/internal IPs are rejected. Another user's monitor returns 404, not 403.
+     */
     public function store(StoreAlertChannelRequest $request, int $monitor): JsonResponse
     {
         $found = $this->findOwned($request, $monitor, 'update');
@@ -33,6 +43,11 @@ class AlertChannelsController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * Update an alert channel's target or active status.
+     *
+     * A webhook target is re-validated against SSRF, since DNS can change between creation and now. Another user's monitor or channel returns 404, not 403.
+     */
     public function update(UpdateAlertChannelRequest $request, int $monitor, int $alertChannel): AlertChannelResource
     {
         $found = $this->findOwned($request, $monitor, 'update');
@@ -43,6 +58,11 @@ class AlertChannelsController extends Controller
         return new AlertChannelResource($channel);
     }
 
+    /**
+     * Delete an alert channel.
+     *
+     * Another user's monitor or channel returns 404, not 403.
+     */
     public function destroy(Request $request, int $monitor, int $alertChannel): Response
     {
         $found = $this->findOwned($request, $monitor, 'update');

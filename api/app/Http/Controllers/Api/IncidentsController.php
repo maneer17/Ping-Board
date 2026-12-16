@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Gate;
 
 class IncidentsController extends Controller
 {
+    /**
+     * List a monitor's incidents, newest first.
+     *
+     * Another user's monitor returns 404, not 403.
+     */
     public function index(Request $request, int $monitor): AnonymousResourceCollection
     {
         $found = $request->user()->monitors()->findOrFail($monitor);
