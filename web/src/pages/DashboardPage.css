@@ -1,0 +1,54 @@
+.dashboard {
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.dashboard__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard__header h1,
+.dashboard__header p {
+  margin: 0;
+}
+
+.dashboard__header p {
+  color: #4b5563;
+}
+
+.dashboard__error {
+  color: #b00020;
+}
+
+.monitor-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.monitor-list th,
+.monitor-list td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  text-align: left;
+}
+
+.monitor-list td {
+  overflow-wrap: anywhere;
+}
+
+.monitor-list th {
+  background: #f3f4f6;
+}
+
+.dashboard__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

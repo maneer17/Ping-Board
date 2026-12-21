@@ -1,8 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type Query } from '@tanstack/react-query'
 import { ApiError, auth } from '../api'
 import type { LoginBody, User } from '../types/api'
 
 const userQueryKey = ['auth', 'user'] as const
+
+const isNotAuthQuery = (query: Query) => query.queryKey[0] !== 'auth'
 
 async function fetchUser(): Promise<User | null> {
   try {
@@ -24,6 +26,8 @@ export function useAuth() {
   const loginMutation = useMutation({
     mutationFn: (credentials: LoginBody) => auth.login(credentials),
     onSuccess: async () => {
+      // A session can end without a logout (expiry), leaving the previous user's data cached.
+      queryClient.removeQueries({ predicate: isNotAuthQuery })
       await queryClient.invalidateQueries({ queryKey: userQueryKey })
 
       // invalidateQueries never rejects, so a failed refetch (or a session cookie the
@@ -35,14 +39,23 @@ export function useAuth() {
   })
 
   const logoutMutation = useMutation({
-    mutationFn: () => auth.logout(),
+    mutationFn: async () => {
+      try {
+        await auth.logout()
+      } catch (error) {
+        // A 401 means the session is already gone, which is what logging out is for.
+        if (!(error instanceof ApiError && error.status === 401)) {
+          throw error
+        }
+      }
+    },
     onSuccess: async () => {
       // Cancel any in-flight user fetch so it can't resolve afterwards and overwrite the
       // signed-out state. Then mark the user as signed out first so mounted observers
       // redirect immediately, and drop everything else cached for the previous user.
       await queryClient.cancelQueries({ queryKey: userQueryKey })
       queryClient.setQueryData(userQueryKey, null)
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' })
+      queryClient.removeQueries({ predicate: isNotAuthQuery })
     },
   })
 
