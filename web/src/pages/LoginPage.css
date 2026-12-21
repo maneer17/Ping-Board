@@ -1,0 +1,42 @@
+.login {
+  max-width: 22rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.login__field input {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.login__field input[aria-invalid='true'] {
+  border-color: #b00020;
+}
+
+.login__error {
+  margin: 0;
+  color: #b00020;
+  font-size: 0.875rem;
+}
+
+.login__submit {
+  padding: 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.login__submit:disabled {
+  cursor: not-allowed;
+}
