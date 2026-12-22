@@ -1,0 +1,95 @@
+.monitor-detail {
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.monitor-detail__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.monitor-detail__header h1 {
+  margin: 0;
+}
+
+.monitor-detail__url {
+  margin: 0.25rem 0 0;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+
+.monitor-detail__header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.monitor-detail__info {
+  display: flex;
+  gap: 2rem;
+  margin: 0 0 2rem;
+  padding: 1rem;
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.monitor-detail__info div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.monitor-detail__info dt {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.monitor-detail__info dd {
+  margin: 0;
+}
+
+.monitor-detail__channels-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.monitor-detail__channels-header h2 {
+  margin: 0;
+}
+
+.monitor-detail__error {
+  color: #b00020;
+}
+
+.channel-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.channel-list th,
+.channel-list td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  text-align: left;
+}
+
+.channel-list td {
+  overflow-wrap: anywhere;
+}
+
+.channel-list th {
+  background: #f3f4f6;
+}
+
+.channel-list__actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}

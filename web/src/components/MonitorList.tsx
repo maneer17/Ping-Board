@@ -23,7 +23,7 @@ export function MonitorList({ monitors, onDelete, deletingId }: MonitorListProps
       <tbody>
         {monitors.map((monitor) => (
           <tr key={monitor.id}>
-            <td>{monitor.name}</td>
+            <td><Link to={`/monitors/${monitor.id}`}>{monitor.name}</Link></td>
             <td>{monitor.url}</td>
             <td>
               <StatusBadge state={monitor.state} />

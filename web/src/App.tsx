@@ -2,10 +2,13 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError } from './api'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { CreateAlertChannelPage } from './pages/CreateAlertChannelPage'
 import { CreateMonitorPage } from './pages/CreateMonitorPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { EditAlertChannelPage } from './pages/EditAlertChannelPage'
 import { EditMonitorPage } from './pages/EditMonitorPage'
 import { LoginPage } from './pages/LoginPage'
+import { MonitorDetailPage } from './pages/MonitorDetailPage'
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -34,7 +37,10 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/monitors/create" element={<CreateMonitorPage />} />
+            <Route path="/monitors/:id" element={<MonitorDetailPage />} />
             <Route path="/monitors/:id/edit" element={<EditMonitorPage />} />
+            <Route path="/monitors/:id/alert-channels/create" element={<CreateAlertChannelPage />} />
+            <Route path="/monitors/:id/alert-channels/:channelId/edit" element={<EditAlertChannelPage />} />
           </Route>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
