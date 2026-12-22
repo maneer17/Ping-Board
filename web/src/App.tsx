@@ -2,7 +2,9 @@ import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-qu
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError } from './api'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { CreateMonitorPage } from './pages/CreateMonitorPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { EditMonitorPage } from './pages/EditMonitorPage'
 import { LoginPage } from './pages/LoginPage'
 
 const queryClient = new QueryClient({
@@ -31,6 +33,8 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/monitors/create" element={<CreateMonitorPage />} />
+            <Route path="/monitors/:id/edit" element={<EditMonitorPage />} />
           </Route>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>

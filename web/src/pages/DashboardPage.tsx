@@ -1,5 +1,7 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { monitors as monitorsApi } from '../api'
 import { MonitorList } from '../components/MonitorList'
 import { useAuth } from '../hooks/useAuth'
 import { useMonitors } from '../hooks/useMonitors'
@@ -8,9 +10,26 @@ import './DashboardPage.css'
 export function DashboardPage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [logoutError, setLogoutError] = useState<string | null>(null)
   const { monitors, meta, isLoading, isPlaceholderData, error, refetch } = useMonitors(page)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => monitorsApi.destroy(id),
+    onSuccess: async () => {
+      setDeleteError(null)
+      await queryClient.invalidateQueries({ queryKey: ['monitors'] })
+    },
+    onError: (error: Error) => {
+      setDeleteError(error.message || 'Failed to delete monitor. Please try again.')
+    },
+    onSettled: () => {
+      setDeletingId(null)
+    },
+  })
 
   if (!user) {
     return null
@@ -24,6 +43,15 @@ export function DashboardPage() {
     } catch (caught) {
       setLogoutError(caught instanceof Error ? caught.message : 'Logout failed. Please try again.')
     }
+  }
+
+  function handleDelete(id: number) {
+    if (!window.confirm('Are you sure you want to delete this monitor?')) {
+      return
+    }
+    setDeleteError(null)
+    setDeletingId(id)
+    deleteMutation.mutate(id)
   }
 
   const backToFirstPage = (
@@ -66,7 +94,7 @@ export function DashboardPage() {
             </button>
           </div>
         )}
-        <MonitorList monitors={monitors} />
+        <MonitorList monitors={monitors} onDelete={handleDelete} deletingId={deletingId} />
         <nav className="dashboard__pagination" aria-label="Pagination">
           <button
             type="button"
@@ -97,14 +125,25 @@ export function DashboardPage() {
           <h1>Dashboard</h1>
           <p>Welcome, {user.name}</p>
         </div>
-        <button type="button" onClick={() => void handleLogout()}>
-          Log out
-        </button>
+        <div className="dashboard__header-actions">
+          <Link to="/monitors/create" className="dashboard__add-monitor">
+            Add Monitor
+          </Link>
+          <button type="button" onClick={() => void handleLogout()}>
+            Log out
+          </button>
+        </div>
       </header>
 
       {logoutError && (
         <p className="dashboard__error" role="alert">
           {logoutError}
+        </p>
+      )}
+
+      {deleteError && (
+        <p className="dashboard__error" role="alert">
+          {deleteError}
         </p>
       )}
 

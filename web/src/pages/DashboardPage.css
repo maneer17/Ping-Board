@@ -21,6 +21,20 @@
   color: #4b5563;
 }
 
+.dashboard__header-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.dashboard__add-monitor {
+  padding: 0.4rem 0.8rem;
+  text-decoration: none;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  color: inherit;
+}
+
 .dashboard__error {
   color: #b00020;
 }
@@ -43,6 +57,12 @@
 
 .monitor-list th {
   background: #f3f4f6;
+}
+
+.monitor-list__actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .dashboard__pagination {

@@ -1,0 +1,64 @@
+.monitor-form {
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.monitor-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.monitor-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.monitor-form__field input,
+.monitor-form__field select {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.monitor-form__field input[aria-invalid='true'],
+.monitor-form__field select[aria-invalid='true'] {
+  border-color: #b00020;
+}
+
+.monitor-form__checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.monitor-form__checkbox input {
+  width: auto;
+}
+
+.monitor-form__error {
+  margin: 0;
+  color: #b00020;
+  font-size: 0.875rem;
+}
+
+.monitor-form__actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.monitor-form__submit {
+  padding: 0.6rem 1.2rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.monitor-form__submit:disabled {
+  cursor: not-allowed;
+}
+
+.monitor-form__cancel {
+  color: inherit;
+}
