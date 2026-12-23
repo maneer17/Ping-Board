@@ -1,4 +1,5 @@
-import axios from 'axios'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
+import { queryClient } from '../queryClient'
 import type { operations } from './schema'
 import type {
   AlertChannel,
@@ -30,6 +31,27 @@ export class ApiError extends Error {
   }
 }
 
+// Paths where a 401 is an expected, routine response (checking whether a session
+// exists, logging in, or logging out — useAuth already treats a 401 on logout as
+// "already signed out" and navigates within the SPA) rather than a session that
+// expired mid-use.
+const SESSION_EXPIRY_EXEMPT_PATHS = ['/api/user', '/api/login', '/api/logout']
+
+function isSessionExpiryExempt(url: string | undefined): boolean {
+  return !!url && SESSION_EXPIRY_EXEMPT_PATHS.some((path) => url.endsWith(path))
+}
+
+// Marks a config object as already retried once after a CSRF token mismatch, so a
+// request can't retry forever if the retry also 419s. A WeakSet keyed on the config
+// object's identity would not work here: axios rebuilds the config through several
+// internal merge/clone steps (mergeConfig, toSafeFlatObject) before each dispatch, so
+// the config attached to a later error is never the same object reference as the one
+// passed into the retried call. A property written onto the config, by contrast,
+// survives those steps, since they copy unknown enumerable keys across untouched.
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retriedAfterCsrfMismatch?: boolean
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -55,7 +77,7 @@ const http = axios.create({
   },
 })
 
-http.interceptors.response.use(undefined, (error: unknown) => {
+http.interceptors.response.use(undefined, async (error: unknown) => {
   if (axios.isCancel(error) || !axios.isAxiosError(error)) {
     throw error
   }
@@ -64,12 +86,29 @@ http.interceptors.response.use(undefined, (error: unknown) => {
     throw new ApiError(0, error.message, undefined, error)
   }
 
+  const { status } = error.response
+  const config = error.config as RetryableRequestConfig | undefined
+
+  if (status === 419 && config && !config._retriedAfterCsrfMismatch) {
+    config._retriedAfterCsrfMismatch = true
+    await getCsrfCookie()
+    return http(config)
+  }
+
+  if (status === 401 && !isSessionExpiryExempt(config?.url)) {
+    // Clear every cached query (not just the auth one), since it belongs to a
+    // session that just ended. ProtectedRoute's existing <Navigate> (driven by
+    // the auth query below) then redirects to /login without a hard reload.
+    queryClient.clear()
+    queryClient.setQueryData(['auth', 'user'], null)
+  }
+
   const body: unknown = error.response.data
   const message =
     isRecord(body) && typeof body.message === 'string' ? body.message : error.message
   const errors = isRecord(body) && isFieldErrors(body.errors) ? body.errors : undefined
 
-  throw new ApiError(error.response.status, message, errors, error)
+  throw new ApiError(status, message, errors, error)
 })
 
 export async function getCsrfCookie(): Promise<void> {

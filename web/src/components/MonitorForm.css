@@ -1,6 +1,7 @@
 .monitor-form {
   max-width: 30rem;
-  margin: 0 auto;
+  margin: 2rem auto;
+  padding: 0 1rem;
 }
 
 .monitor-form__fields {
@@ -17,6 +18,8 @@
 
 .monitor-form__field input,
 .monitor-form__field select {
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.5rem;
   font: inherit;
 }

@@ -39,8 +39,13 @@
   color: #b00020;
 }
 
+.monitor-list__wrapper {
+  overflow-x: auto;
+}
+
 .monitor-list {
   width: 100%;
+  min-width: 40rem;
   border-collapse: collapse;
 }
 

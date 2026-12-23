@@ -3,9 +3,49 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { monitors as monitorsApi } from '../api'
 import { MonitorList } from '../components/MonitorList'
+import { Skeleton } from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useMonitors } from '../hooks/useMonitors'
 import './DashboardPage.css'
+
+function MonitorListSkeleton() {
+  return (
+    <div className="monitor-list__wrapper" aria-busy="true" aria-label="Loading monitors">
+      <table className="monitor-list" aria-hidden="true">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">URL</th>
+            <th scope="col">Status</th>
+            <th scope="col">Interval</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 5 }, (_, i) => (
+            <tr key={i}>
+              <td>
+                <Skeleton width="6rem" />
+              </td>
+              <td>
+                <Skeleton width="10rem" />
+              </td>
+              <td>
+                <Skeleton width="3rem" />
+              </td>
+              <td>
+                <Skeleton width="4rem" />
+              </td>
+              <td>
+                <Skeleton width="3rem" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 function formatSecondsAgo(dataUpdatedAt: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - dataUpdatedAt) / 1000))
@@ -81,7 +121,7 @@ export function DashboardPage() {
 
   let content
   if (isLoading) {
-    content = <p>Loading monitors...</p>
+    content = <MonitorListSkeleton />
   } else if (error && !meta) {
     content = (
       <div role="alert">

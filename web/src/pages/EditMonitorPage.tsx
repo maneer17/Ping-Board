@@ -3,7 +3,35 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, monitors } from '../api'
 import { MonitorForm } from '../components/MonitorForm'
+import { Skeleton } from '../components/Skeleton'
 import type { MonitorStoreBody } from '../types/api'
+
+function MonitorFormSkeleton() {
+  return (
+    <div className="monitor-form__fields" aria-busy="true" aria-label="Loading monitor">
+      <div className="monitor-form__field">
+        <Skeleton width="4rem" height="0.875rem" />
+        <Skeleton height="2.25rem" />
+      </div>
+      <div className="monitor-form__field">
+        <Skeleton width="3rem" height="0.875rem" />
+        <Skeleton height="2.25rem" />
+      </div>
+      <div className="monitor-form__field">
+        <Skeleton width="7rem" height="0.875rem" />
+        <Skeleton height="2.25rem" />
+      </div>
+      <div className="monitor-form__field monitor-form__checkbox">
+        <Skeleton width="1rem" height="1rem" />
+        <Skeleton width="8rem" height="0.875rem" />
+      </div>
+      <div className="monitor-form__actions">
+        <Skeleton width="8rem" height="2.5rem" />
+        <Skeleton width="4rem" height="1.5rem" />
+      </div>
+    </div>
+  )
+}
 
 export function EditMonitorPage() {
   const { id } = useParams<{ id: string }>()
@@ -54,7 +82,8 @@ export function EditMonitorPage() {
   if (isLoading) {
     return (
       <main className="monitor-form">
-        <p>Loading monitor...</p>
+        <h1>Edit Monitor</h1>
+        <MonitorFormSkeleton />
       </main>
     )
   }

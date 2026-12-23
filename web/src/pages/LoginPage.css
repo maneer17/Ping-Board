@@ -17,6 +17,8 @@
 }
 
 .login__field input {
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.5rem;
   font: inherit;
 }
