@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { monitors as monitorsApi } from '../api'
 import { MonitorList } from '../components/MonitorList'
@@ -7,15 +7,30 @@ import { useAuth } from '../hooks/useAuth'
 import { useMonitors } from '../hooks/useMonitors'
 import './DashboardPage.css'
 
+function formatSecondsAgo(dataUpdatedAt: number, now: number): string {
+  const seconds = Math.max(0, Math.round((now - dataUpdatedAt) / 1000))
+  if (seconds < 1) {
+    return 'just now'
+  }
+  return `${seconds} second${seconds === 1 ? '' : 's'} ago`
+}
+
 export function DashboardPage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [logoutError, setLogoutError] = useState<string | null>(null)
-  const { monitors, meta, isLoading, isPlaceholderData, error, refetch } = useMonitors(page)
+  const { monitors, meta, isLoading, isFetching, isPlaceholderData, error, refetch, dataUpdatedAt } =
+    useMonitors(page)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(interval)
+  }, [])
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => monitorsApi.destroy(id),
@@ -43,6 +58,10 @@ export function DashboardPage() {
     } catch (caught) {
       setLogoutError(caught instanceof Error ? caught.message : 'Logout failed. Please try again.')
     }
+  }
+
+  function handleRefresh() {
+    void queryClient.invalidateQueries({ queryKey: ['monitors'] })
   }
 
   function handleDelete(id: number) {
@@ -148,6 +167,17 @@ export function DashboardPage() {
       )}
 
       {content}
+
+      {dataUpdatedAt > 0 && (
+        <div className="dashboard__status-bar">
+          <span aria-live="polite">
+            {isFetching ? 'Refreshing...' : `Last updated: ${formatSecondsAgo(dataUpdatedAt, now)}`}
+          </span>
+          <button type="button" onClick={handleRefresh} disabled={isFetching}>
+            Refresh
+          </button>
+        </div>
+      )}
     </main>
   )
 }

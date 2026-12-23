@@ -18,6 +18,8 @@ export function MonitorDetailPage() {
     queryKey: ['monitors', monitorId],
     queryFn: () => monitorsApi.show(monitorId),
     enabled: !Number.isNaN(monitorId),
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
   })
 
   const { channels, isLoading: channelsLoading, error: channelsError } = useAlertChannels(monitorId)
