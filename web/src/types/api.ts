@@ -5,6 +5,7 @@ export type Monitor = components['schemas']['MonitorResource']
 export type AlertChannel = components['schemas']['AlertChannelResource']
 
 export type LoginBody = components['schemas']['LoginRequest']
+export type RegisterBody = components['schemas']['RegisterRequest']
 export type MonitorStoreBody = components['schemas']['StoreMonitorRequest']
 export type MonitorUpdateBody = components['schemas']['UpdateMonitorRequest']
 export type AlertChannelStoreBody = components['schemas']['StoreAlertChannelRequest']

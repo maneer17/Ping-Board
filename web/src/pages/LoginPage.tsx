@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useAuth } from '../hooks/useAuth'
 import './LoginPage.css'
@@ -104,6 +104,10 @@ export function LoginPage() {
           {isSubmitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
+
+      <p className="login__alt-action">
+        Don't have an account? <Link to="/register">Register</Link>
+      </p>
     </main>
   )
 }

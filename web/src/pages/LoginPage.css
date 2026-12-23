@@ -42,3 +42,10 @@
 .login__submit:disabled {
   cursor: not-allowed;
 }
+
+.login__alt-action {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #4b5563;
+}

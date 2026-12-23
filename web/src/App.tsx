@@ -9,6 +9,7 @@ import { EditAlertChannelPage } from './pages/EditAlertChannelPage'
 import { EditMonitorPage } from './pages/EditMonitorPage'
 import { LoginPage } from './pages/LoginPage'
 import { MonitorDetailPage } from './pages/MonitorDetailPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { queryClient } from './queryClient'
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/monitors/create" element={<CreateMonitorPage />} />

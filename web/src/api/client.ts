@@ -10,6 +10,7 @@ import type {
   MonitorPage,
   MonitorStoreBody,
   MonitorUpdateBody,
+  RegisterBody,
   ResponseBody,
   User,
 } from '../types/api'
@@ -116,6 +117,15 @@ export async function getCsrfCookie(): Promise<void> {
 }
 
 export const auth = {
+  async register(body: RegisterBody): Promise<User> {
+    await getCsrfCookie()
+    const res = await http.post<ResponseBody<operations['auth.register'], 201>>(
+      '/api/register',
+      body,
+    )
+    return res.data.data
+  },
+
   async login(body: LoginBody): Promise<User> {
     await getCsrfCookie()
     const res = await http.post<ResponseBody<operations['auth.login'], 200>>('/api/login', body)

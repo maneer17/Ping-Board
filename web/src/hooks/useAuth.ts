@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type Query } from '@tanstack/react-query'
 import { ApiError, auth } from '../api'
-import type { LoginBody, User } from '../types/api'
+import type { LoginBody, RegisterBody, User } from '../types/api'
 
 const userQueryKey = ['auth', 'user'] as const
 
@@ -38,6 +38,18 @@ export function useAuth() {
     },
   })
 
+  const registerMutation = useMutation({
+    mutationFn: (data: RegisterBody) => auth.register(data),
+    onSuccess: async () => {
+      queryClient.removeQueries({ predicate: isNotAuthQuery })
+      await queryClient.invalidateQueries({ queryKey: userQueryKey })
+
+      if (!queryClient.getQueryData(userQueryKey)) {
+        throw new Error('Registered, but the session could not be verified. Please try again.')
+      }
+    },
+  })
+
   const logoutMutation = useMutation({
     mutationFn: async () => {
       try {
@@ -65,6 +77,19 @@ export function useAuth() {
     isAuthenticated: user !== null,
     login: async (email: string, password: string): Promise<void> => {
       await loginMutation.mutateAsync({ email, password })
+    },
+    register: async (
+      name: string,
+      email: string,
+      password: string,
+      passwordConfirmation: string,
+    ): Promise<void> => {
+      await registerMutation.mutateAsync({
+        name,
+        email,
+        password,
+        password_confirmation: passwordConfirmation,
+      })
     },
     logout: async (): Promise<void> => {
       await logoutMutation.mutateAsync()
