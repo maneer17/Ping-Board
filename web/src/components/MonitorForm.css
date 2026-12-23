@@ -1,7 +1,10 @@
 .monitor-form {
   max-width: 30rem;
   margin: 2rem auto;
-  padding: 0 1rem;
+  padding: 1rem;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 4px;
 }
 
 .monitor-form__fields {

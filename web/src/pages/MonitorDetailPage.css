@@ -1,7 +1,10 @@
 .monitor-detail {
   max-width: 60rem;
   margin: 2rem auto;
-  padding: 0 1rem;
+  padding: 1rem;
+  background: #ffffff;
+  color: #111827;
+  border-radius: 4px;
 }
 
 .monitor-detail__header {
@@ -50,6 +53,10 @@
 
 .monitor-detail__info dd {
   margin: 0;
+}
+
+.monitor-detail .text-on-surface-variant {
+  color: #4b5563;
 }
 
 .monitor-detail__channels-header {

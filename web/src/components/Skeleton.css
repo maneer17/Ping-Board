@@ -9,6 +9,11 @@
   vertical-align: middle;
 }
 
+.skeleton--dark {
+  background: linear-gradient(90deg, #1a1a1e 25%, #222226 37%, #1a1a1e 63%);
+  background-size: 400% 100%;
+}
+
 @keyframes skeleton-shimmer {
   0% {
     background-position: 100% 50%;

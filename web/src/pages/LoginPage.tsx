@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useAuth } from '../hooks/useAuth'
-import './LoginPage.css'
+
+const inputClasses =
+  'w-full rounded-md border border-outline bg-surface-container-low px-3 py-2 text-on-surface outline-none placeholder:text-placeholder focus:ring-1 focus:ring-primary aria-invalid:border-error'
 
 export function LoginPage() {
   const { isAuthenticated, isLoading, login } = useAuth()
@@ -15,7 +17,7 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   if (isLoading) {
-    return <p>Loading...</p>
+    return <p className="p-8 text-on-surface-variant">Loading…</p>
   }
 
   if (isAuthenticated) {
@@ -52,62 +54,77 @@ export function LoginPage() {
   const passwordError = fieldErrors.password?.[0]
 
   return (
-    <main className="login">
-      <h1>Log in to PingBoard</h1>
+    <main className="flex min-h-screen items-center justify-center px-4">
+      <div className="w-full max-w-sm rounded-xl border border-outline bg-surface-container p-6 shadow-sm">
+        <h1 className="mb-6 text-lg font-semibold text-on-surface">Log in to PingBoard</h1>
 
-      <form className="login__form" onSubmit={(event) => void handleSubmit(event)} noValidate>
-        {formError && (
-          <p className="login__error" role="alert">
-            {formError}
-          </p>
-        )}
-
-        <div className="login__field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={emailError ? true : undefined}
-            aria-describedby={emailError ? 'email-error' : undefined}
-            required
-          />
-          {emailError && (
-            <p className="login__error" id="email-error" role="alert">
-              {emailError}
+        <form className="flex flex-col gap-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
+          {formError && (
+            <p className="text-sm text-error" role="alert">
+              {formError}
             </p>
           )}
-        </div>
 
-        <div className="login__field">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={passwordError ? true : undefined}
-            aria-describedby={passwordError ? 'password-error' : undefined}
-            required
-          />
-          {passwordError && (
-            <p className="login__error" id="password-error" role="alert">
-              {passwordError}
-            </p>
-          )}
-        </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="email" className="text-xs tracking-wide text-on-surface-variant uppercase">
+              email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? 'email-error' : undefined}
+              required
+              className={inputClasses}
+            />
+            {emailError && (
+              <p className="text-sm text-error" id="email-error" role="alert">
+                {emailError}
+              </p>
+            )}
+          </div>
 
-        <button className="login__submit" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Logging in...' : 'Log in'}
-        </button>
-      </form>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="password" className="text-xs tracking-wide text-on-surface-variant uppercase">
+              password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={passwordError ? true : undefined}
+              aria-describedby={passwordError ? 'password-error' : undefined}
+              required
+              className={inputClasses}
+            />
+            {passwordError && (
+              <p className="text-sm text-error" id="password-error" role="alert">
+                {passwordError}
+              </p>
+            )}
+          </div>
 
-      <p className="login__alt-action">
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-2 rounded-lg border border-outline px-3 py-2 text-primary transition-colors duration-150 hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSubmitting ? 'Logging in…' : 'Log in'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-on-surface-variant">
+          Don't have an account?{' '}
+          <Link to="/register" className="text-primary hover:underline">
+            Register
+          </Link>
+        </p>
+      </div>
     </main>
   )
 }
