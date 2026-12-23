@@ -1,15 +1,20 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { useMonitors } from '../hooks/useMonitors'
 
 export function Header() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [logoutError, setLogoutError] = useState<string | null>(null)
+  const { monitors } = useMonitors(1)
 
   if (!user) {
     return null
   }
+
+  const hasUp = monitors.some((monitor) => monitor.state === 'up')
+  const hasDown = monitors.some((monitor) => monitor.state === 'down')
 
   async function handleLogout() {
     setLogoutError(null)
@@ -30,6 +35,18 @@ export function Header() {
             aria-hidden="true"
           />
           <span className="font-semibold text-on-surface">PingBoard</span>
+          <div
+            className="ml-1 flex items-center gap-1.5"
+            title={`${hasUp ? 'At least one monitor is up' : 'No monitors are up'}, ${hasDown ? 'at least one monitor is down' : 'none are down'}`}
+          >
+            <span className={`led-bezel ${hasUp ? 'led-green-on' : 'led-off'}`} aria-hidden="true" />
+            <span className={`led-bezel ${hasDown ? 'led-red-on' : 'led-off'}`} aria-hidden="true" />
+            <span className="sr-only">
+              {hasUp || hasDown
+                ? `${hasUp ? 'At least one monitor is up. ' : ''}${hasDown ? 'At least one monitor is down.' : ''}`
+                : 'No monitor status available.'}
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <span className="text-on-surface-variant">@{user.name}</span>
